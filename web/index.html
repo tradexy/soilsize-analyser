@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1b5e54">
+  <title>SoilSize — Soil Grain-Size Analyser</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css?v=9">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-main">
+        <div class="brand">
+          <img src="/icon.svg" alt="" width="36" height="36" class="brand-icon">
+          <div class="brand-text">
+            <h1>SoilSize Analyser</h1>
+            <p class="subtitle">Multi-scale soil grain-size estimator · <span id="device-badge">initialising…</span></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="how-to-btn" class="btn btn-secondary btn-howto">How to use</button>
+          <button type="button" id="contact-btn" class="btn btn-ghost btn-howto">Contact</button>
+        </div>
+      </div>
+
+      <div class="toolbar model-bar">
+        <label for="model-select" class="engine-label">AI Engine</label>
+        <select id="model-select" name="model_id"></select>
+        <button type="button" id="reload-models-btn" class="btn btn-ghost" hidden>Reload JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="workspace-grid">
+      <!-- Card 1: Photo, Samples & Scale Calibration -->
+      <form id="analyze-form" class="card capture-card" aria-labelledby="capture-heading">
+        <div class="card-head">
+          <h2 id="capture-heading">1. Photo &amp; Scale Calibration</h2>
+          <span class="pill" id="scale-pill">6.00 px/mm</span>
+        </div>
+
+        <p id="engine-summary" class="hint engine-note">
+          <strong id="engine-full-name"></strong>
+          <span id="engine-desc"></span>
+        </p>
+
+        <!-- Accessible file, camera & sample buttons (works reliably on mobile & desktop) -->
+        <div class="toolbar action-row">
+          <input id="photo-input" name="photo" type="file" accept="image/*" multiple class="visually-hidden">
+          <input id="camera-input" name="camera_photo" type="file" accept="image/*" capture="environment" class="visually-hidden">
+          <button type="button" id="choose-file-btn" class="btn btn-primary-soft">Choose Photo(s)</button>
+          <button type="button" id="take-photo-btn" class="btn btn-secondary">Take Photo</button>
+          <button type="button" id="samples-toggle-btn" class="btn btn-secondary" aria-expanded="false" aria-controls="sample-strip">Sample images</button>
+          <span class="hint drop-hint">or drop / paste image</span>
+        </div>
+
+        <!-- Queue strip when user selects multiple photos -->
+        <div id="upload-queue-wrap" class="upload-queue-wrap" hidden>
+          <p class="sample-heading">Selected photos (<span id="upload-queue-count">0</span>):</p>
+          <div id="upload-queue" class="upload-queue" role="group" aria-label="Selected photos"></div>
+        </div>
+
+        <div id="sample-strip" class="sample-strip" role="group" aria-label="Try built-in soil samples" hidden>
+          <p class="sample-heading">Pre-calibrated sample soils (ready to analyse — no ruler needed):</p>
+          <div id="sample-cards" class="sample-grid"></div>
+        </div>
+
+        <div id="drop-stage" class="canvas-stage" tabindex="0" role="region" aria-label="Soil image and scale calibration canvas">
+          <canvas id="calib-canvas" width="960" height="640"></canvas>
+          <div id="canvas-empty" class="canvas-placeholder">
+            <p>Tap here or press <strong>Choose Photo(s)</strong> to select soil photos, or press <strong>Sample images</strong> to try built-in examples.</p>
+            <p class="hint">On desktop you can also drag &amp; drop or paste an image.</p>
+          </div>
+        </div>
+
+        <!-- 2-Point Scale Calibration -->
+        <fieldset class="calib-box">
+          <legend>2-Point Scale Calibration</legend>
+          <p class="hint">
+            Lay a <strong>ruler or measuring tape</strong> flat on the ground (best), or use a <strong>coin</strong> or any flat object whose length you know. Tap its two ends on the photo and type that length in mm below — or pick a coin to fill it automatically.
+          </p>
+
+          <div class="toolbar coin-row">
+            <div class="field coin-field">
+              <label for="coin-select">Coin preset (optional)</label>
+              <select id="coin-select" name="coin_preset"></select>
+            </div>
+            <button type="button" id="clear-pts-btn" class="btn btn-ghost">Reset points</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="ref-mm-input">Reference length (mm)</label>
+              <input id="ref-mm-input" name="ref_mm" type="number" inputmode="decimal" step="0.01" min="1" value="23.43" aria-describedby="ref-mm-help">
+              <span id="ref-mm-help" class="hint">Type any ruler, tape, or flat-object length in mm.</span>
+            </div>
+            <div class="field">
+              <label for="ppm-input">Image scale (px/mm)</label>
+              <input id="ppm-input" name="ppm" type="number" inputmode="decimal" step="0.01" min="0.2" max="100" value="6.0" required aria-describedby="ppm-help">
+              <span id="ppm-help" class="hint">Auto-filled when you tap 2 points.</span>
+            </div>
+          </div>
+
+          <p id="calib-hint" class="hint">Tap two opposite edges of your ruler, measuring tape, coin, or known flat object on the photo.</p>
+
+          <details class="mini-details">
+            <summary>What is "Image scale (px/mm)" and why does it matter?</summary>
+            <p class="hint">
+              <strong>px/mm</strong> means <em>pixels per millimetre</em> — it tells the AI how close your camera was to the ground. Without a scale, fine sand photographed up close looks identical to coarse gravel photographed from standing height. Just tap two marks on a ruler, tape, or coin and SoilSize fills it in automatically.
+            </p>
+          </details>
+        </fieldset>
+
+        <!-- Optional Material / Soil Tag & Industry Focus -->
+        <fieldset class="calib-box">
+          <legend>Optional Sample Label &amp; Use Case</legend>
+          <div class="field-row">
+            <div class="field">
+              <label for="sector-select">Practical insights focus</label>
+              <select id="sector-select" name="sector">
+                <option value="all">All fields (General overview)</option>
+                <option value="agriculture">Agriculture, Farming &amp; Fertilisers</option>
+                <option value="civil">Civil Engineering &amp; Construction</option>
+                <option value="environmental">Environmental &amp; Drainage</option>
+                <option value="industrial">Mining, Ceramics, Glass &amp; Energy</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="material-input">Soil / Material type (searchable)</label>
+              <input
+                id="material-input"
+                name="material_type"
+                type="search"
+                list="material-datalist"
+                placeholder="Type to search…"
+                autocorrect="off"
+                autocomplete="off"
+                aria-describedby="material-help"
+              >
+              <datalist id="material-datalist"></datalist>
+              <span id="material-help" class="hint">Showing all materials. Used for range check &amp; CSV export.</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="predict-controls">
+          <label class="check-label" for="crop-roi-check">
+            <input id="crop-roi-check" name="crop_roi" type="checkbox" checked>
+            <span>Auto-crop central soil area</span>
+          </label>
+          <button type="submit" id="predict-btn" class="btn btn-primary" disabled>Analyse Grain Size</button>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap" hidden>
+          <label for="predict-progress" id="progress-label" class="hint">Running multi-scale analysis…</label>
+          <progress id="predict-progress" max="100" aria-labelledby="progress-label"></progress>
+        </div>
+
+        <p id="status-msg" class="status-text" role="status" aria-live="polite">Ready. Choose a photo or pick a sample soil above.</p>
+      </form>
+
+      <!-- Card 2: Grain-Size Curve, Practical Insights & Classification -->
+      <section id="results-card" class="card results-card" aria-labelledby="results-heading" hidden>
+        <div class="card-head">
+          <h2 id="results-heading" tabindex="-1">2. Grain-Size Curve &amp; Summary</h2>
+          <button type="button" id="download-csv-btn" class="btn btn-secondary">Download CSV</button>
+        </div>
+
+        <div class="uscs-banner">
+          <strong id="uscs-label">—</strong>
+          <span id="uscs-note" class="hint"></span>
+          <span id="everyday-size" class="everyday-badge"></span>
+        </div>
+
+        <!-- Material reference comparison banner (shown when user tags a material) -->
+        <div id="material-check-box" class="material-check" hidden>
+          <div class="material-check-head">
+            <strong id="material-check-title"></strong>
+            <span id="material-check-badge" class="pill"></span>
+          </div>
+          <p id="material-check-note" class="hint"></p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span>d10 (fine)</span><strong id="kpi-d10">—</strong></div>
+          <div class="kpi"><span>d50 (median)</span><strong id="kpi-d50">—</strong></div>
+          <div class="kpi"><span>d60</span><strong id="kpi-d60">—</strong></div>
+          <div class="kpi"><span>Cu (uniformity)</span><strong id="kpi-cu">—</strong></div>
+        </div>
+
+        <div class="comp-wrap">
+          <div class="comp-bar" id="comp-bar" aria-label="Soil composition fractions"></div>
+          <div class="comp-legend" id="comp-legend"></div>
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="psd-svg" viewBox="0 0 640 340" role="img" aria-label="Semi-log grain size distribution chart"></svg>
+        </div>
+
+        <!-- Practical field insights -->
+        <section class="insights-box" aria-labelledby="insights-heading">
+          <div class="insights-head">
+            <h3 id="insights-heading">Practical Field Insights</h3>
+            <span id="insights-sector-label" class="hint"></span>
+          </div>
+          <ul id="insights-list" class="insights-list"></ul>
+        </section>
+      </section>
+
+      <!-- Card 3: 11-Sieve Passing Table -->
+      <section id="table-card" class="card table-card" aria-labelledby="sieve-table-caption" hidden>
+        <div tabindex="0" role="region" aria-labelledby="sieve-table-caption" class="table-wrapper">
+          <table id="sieve-table">
+            <caption id="sieve-table-caption">3. Standard 11-Sieve Passing Table (%)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Sieve (mm)</th>
+                <th scope="col">Passing (%)</th>
+                <th scope="col">Fraction</th>
+              </tr>
+            </thead>
+            <tbody id="sieve-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>About:</strong> Built as a live demo during the <strong>Kaggle “Predicting Soil Grain Size Distributions from Images”</strong> competition (finishing <strong>220 / 1,010</strong> on the private leaderboard). We joined near the end of the competition with only 9 days left and trained with modest resources — a <strong>Mac, Kaggle, and Google Colab</strong> — compared to teams with much larger GPU compute, leaving limited time for extended training and iterations.</p>
+    <div class="footer-links">
+      <span>Runs 100% privately in your browser (WebAssembly) · Montréal Soil Dataset (CC BY 4.0)</span>
+      <nav aria-label="Project links" class="footer-nav">
+        <a href="https://github.com/tradexy/soilsize-analyser" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="mailto:dftopcat@gmail.com?subject=SoilSize%20Analyser%20Feedback">Email Developer</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- User-friendly How-to-use modal dialog -->
+  <dialog id="how-to-dialog" class="guide-dialog" closedby="any" aria-labelledby="how-to-title">
+    <div class="guide-head">
+      <h1 id="how-to-title">How to use SoilSize</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost guide-close" aria-label="Close guide">✕</button>
+      </form>
+    </div>
+
+    <div class="guide-body">
+      <p><strong>What it does:</strong> Take or upload a photo of soil, sand, gravel, or granular material to estimate its grain-size curve (<code>0.002–200 mm</code>), median grain size (<code>d50</code>), composition, and practical field takeaways — right on your phone or computer.</p>
+
+      <h2>4 easy steps</h2>
+      <ol>
+        <li><strong>Place a flat scale object on the ground:</strong> Lay a <strong>ruler or measuring tape</strong> (best!), a <strong>coin</strong>, your phone edge, a shoe, or any flat item whose length you know right beside the soil. <em>Privacy tip:</em> avoid photographing bank/credit cards or IDs.</li>
+        <li><strong>Take or choose a photo:</strong> Press <strong>Take Photo</strong> (on mobile) or <strong>Choose Photo(s)</strong> to browse your folders/gallery (you can select multiple photos at once). Hold the camera <strong>straight down (90°)</strong> in even daylight on <strong>dry, loose material</strong>.</li>
+        <li><strong>Calibrate the scale (2 taps):</strong> Pick your ruler/coin from the dropdown (or type any length in mm into <em>Reference length</em>), then tap the two opposite edges/marks of that object on the photo. SoilSize automatically calculates <strong>Image scale (px/mm)</strong> — how many pixels equal 1 mm — so the AI knows how zoomed-in your camera was.</li>
+        <li><strong>Analyse &amp; explore:</strong> Optionally pick a <strong>Soil / Material type</strong> (e.g. Granular Sulphur, Silica Sand, Topsoil) to compare your measured size against typical ranges, then press <strong>Analyse Grain Size</strong>.</li>
+      </ol>
+
+      <h2>Real-world uses</h2>
+      <ul>
+        <li><strong>Agriculture &amp; Fertilisers:</strong> Check soil texture for irrigation, nutrient retention, and tillage, or visually screen fertiliser granule sizes (sulphur, urea, NPK) for uniformity and dust.</li>
+        <li><strong>Civil Engineering &amp; Construction:</strong> Screen sand, gravel, and sub-base aggregates for drainage, compaction, and foundation work.</li>
+        <li><strong>Environmental &amp; Drainage:</strong> Estimate permeability, runoff/erosion risk, and fine-soil content.</li>
+        <li><strong>Mining, Glass &amp; Ceramics:</strong> Quick visual checks of silica sand, crushed ore, and clay/silt/sand blends.</li>
+        <li><strong>Education &amp; Everyday Fun:</strong> Compare beach sand, garden soil, or driveway gravel and see how grains compare to everyday objects.</li>
+      </ul>
+
+      <h2>About this project</h2>
+      <p>SoilSize was created as an interactive demo during the <strong>Kaggle “Predicting Soil Grain Size Distributions from Images”</strong> competition (BOKU Vienna / EU GRID), where we finished <strong>220 / 1,010</strong> on the private leaderboard. We joined towards the end of the competition (with 9 days remaining) and worked with limited compute — a <strong>Mac, Kaggle, and Google Colab</strong> — compared to competitors with much larger GPU clusters, so training time and iterations were limited. Source code is open on <a href="https://github.com/tradexy/soilsize-analyser" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+
+      <h2>Honest limitations</h2>
+      <p>SoilSize is a <strong>visual screening and educational tool</strong> trained on photographs of sieved dry soils — it is <strong>not</strong> a replacement for certified laboratory sieve or hydrometer tests. A photo only sees surface grains, and clay/silt particles (<code>&lt; 0.063 mm</code>) are smaller than a camera pixel so fines are inferred from texture. Non-soil materials (like fertiliser granules or crushed ore) are measured visually for size screening; always verify safety-critical engineering or commercial batches in a lab.</p>
+    </div>
+
+    <form method="dialog" class="guide-actions">
+      <button type="submit" class="btn btn-primary" autofocus>Got it</button>
+    </form>
+  </dialog>
+
+  <!-- Contact Developer modal dialog -->
+  <dialog id="contact-dialog" class="guide-dialog contact-dialog" closedby="any" aria-labelledby="contact-title">
+    <div class="guide-head">
+      <h1 id="contact-title">Contact Developer</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost guide-close" aria-label="Close contact form">✕</button>
+      </form>
+    </div>
+
+    <form id="contact-form" class="contact-form">
+      <p class="hint">Questions, ideas, bug reports, or collaboration? Send a message directly to <strong>dftopcat@gmail.com</strong>.</p>
+
+      <div class="field">
+        <label for="contact-subject">Subject</label>
+        <input id="contact-subject" name="subject" type="text" value="SoilSize Analyser — Feedback / Enquiry" required>
+      </div>
+
+      <div class="field">
+        <label for="contact-message">Message</label>
+        <textarea id="contact-message" name="message" rows="4" placeholder="Write your message here…" required></textarea>
+      </div>
+
+      <div class="contact-actions">
+        <button type="button" id="copy-email-btn" class="btn btn-secondary">Copy email address</button>
+        <button type="submit" class="btn btn-primary">Send via Email App</button>
+      </div>
+
+      <p id="contact-status" class="hint" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js?v=7"></script>
+</body>
+</html>

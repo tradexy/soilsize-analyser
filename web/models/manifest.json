@@ -1,0 +1,28 @@
+{
+  "default_model": "compact_femto",
+  "models": [
+    {
+      "id": "compact_femto",
+      "name": "Fast Mobile & Web — ConvNeXt-Femto 4-View",
+      "short_name": "Fast Mobile & Web (19 MB)",
+      "badge": "Recommended · Fast",
+      "description": "Same 4-view CutMix architecture trained on Montréal CC BY 4.0 (~19 MB, fast on phones & PCs).",
+      "size_mb": 19.1,
+      "parts": [
+        {
+          "url": "/models/soil_compact_v1.onnx",
+          "bytes": 20006847
+        }
+      ],
+      "views_mm": [
+        18.0,
+        36.0,
+        72.0,
+        130.0
+      ],
+      "input_size": 224,
+      "ppm": 6.0,
+      "tta_passes": 2
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "samples": [
+    {
+      "id": "silty_soil",
+      "file": "silty_soil.jpg",
+      "label": "Silty Soil",
+      "description": "Cohesive fines-rich soil",
+      "ppm": 2.9737,
+      "url": "/samples/silty_soil.jpg",
+      "attribution": "Montr\u00e9al Soil Dataset (CC BY 4.0)"
+    },
+    {
+      "id": "clean_sand",
+      "file": "clean_sand.jpg",
+      "label": "Clean Fine Sand",
+      "description": "Uniform quartz sand",
+      "ppm": 2.9737,
+      "url": "/samples/clean_sand.jpg",
+      "attribution": "Montr\u00e9al Soil Dataset (CC BY 4.0)"
+    },
+    {
+      "id": "sandy_gravel",
+      "file": "sandy_gravel.jpg",
+      "label": "Sandy Gravel",
+      "description": "Well-graded sand & gravel",
+      "ppm": 2.9737,
+      "url": "/samples/sandy_gravel.jpg",
+      "attribution": "Montr\u00e9al Soil Dataset (CC BY 4.0)"
+    },
+    {
+      "id": "coarse_gravel",
+      "file": "coarse_gravel.jpg",
+      "label": "Coarse Gravel",
+      "description": "Coarse angular aggregate",
+      "ppm": 2.9737,
+      "url": "/samples/coarse_gravel.jpg",
+      "attribution": "Montr\u00e9al Soil Dataset (CC BY 4.0)"
+    }
+  ]
+}

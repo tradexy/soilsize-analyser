@@ -1,0 +1,100 @@
+{
+  "default_model": "zsv3_dino_b",
+  "models": [
+    {
+      "id": "web_cnext_femto",
+      "name": "Fast Compact (ConvNeXt-Femto 4-View ZS)",
+      "description": "Web/Mobile compact 4-view model (~19 MB) trained on Montréal CC BY 4.0",
+      "members": [
+        {
+          "backbone": "convnext_femto.d1_in1k",
+          "checkpoint": "data/processed/web_ckpt/stage_a_v3_web_cnext_femto.pt",
+          "views_mm": [18.0, 36.0, 72.0, 130.0],
+          "input_size": 224,
+          "ppm": 6.0,
+          "tta": 4,
+          "eval_slots": 2,
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "id": "zsv3_dino_b",
+      "name": "DINOv2-Base (4-View CutMix ZS)",
+      "description": "Balanced fast default: 4 views (18..130 mm) at 6.0 px/mm",
+      "members": [
+        {
+          "backbone": "vit_base_patch14_dinov2.lvd142m",
+          "checkpoint": "data/processed/zsv3_ckpt/stage_a_v3_zsv3_dino_b.pt",
+          "views_mm": [18.0, 36.0, 72.0, 130.0],
+          "input_size": 224,
+          "ppm": 6.0,
+          "tta": 4,
+          "eval_slots": 2,
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "id": "zsv3_swin_s",
+      "name": "Swin-Small (4-View CutMix ZS)",
+      "description": "Hierarchical window transformer at 6.0 px/mm",
+      "members": [
+        {
+          "backbone": "swin_small_patch4_window7_224.ms_in22k_ft_in1k",
+          "checkpoint": "data/processed/zsv3_ckpt/stage_a_v3_zsv3_swin_s.pt",
+          "views_mm": [18.0, 36.0, 72.0, 130.0],
+          "input_size": 224,
+          "ppm": 6.0,
+          "tta": 4,
+          "eval_slots": 2,
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "id": "zsv3_cnext_s",
+      "name": "ConvNeXt-Small (4-View CutMix ZS)",
+      "description": "Pure modern CNN texture encoder at 6.0 px/mm",
+      "members": [
+        {
+          "backbone": "convnext_small.fb_in22k_ft_in1k_384",
+          "checkpoint": "data/processed/zsv3_ckpt/stage_a_v3_zsv3_cnext_s.pt",
+          "views_mm": [18.0, 36.0, 72.0, 130.0],
+          "input_size": 224,
+          "ppm": 6.0,
+          "tta": 4,
+          "eval_slots": 2,
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "id": "zsv3_ensemble",
+      "name": "DINOv2-B + Swin-S 50/50 Ensemble",
+      "description": "2-architecture ensemble combining ViT + Swin predictions",
+      "members": [
+        {
+          "backbone": "vit_base_patch14_dinov2.lvd142m",
+          "checkpoint": "data/processed/zsv3_ckpt/stage_a_v3_zsv3_dino_b.pt",
+          "views_mm": [18.0, 36.0, 72.0, 130.0],
+          "input_size": 224,
+          "ppm": 6.0,
+          "tta": 4,
+          "eval_slots": 2,
+          "weight": 0.5
+        },
+        {
+          "backbone": "swin_small_patch4_window7_224.ms_in22k_ft_in1k",
+          "checkpoint": "data/processed/zsv3_ckpt/stage_a_v3_zsv3_swin_s.pt",
+          "views_mm": [18.0, 36.0, 72.0, 130.0],
+          "input_size": 224,
+          "ppm": 6.0,
+          "tta": 4,
+          "eval_slots": 2,
+          "weight": 0.5
+        }
+      ]
+    }
+  ]
+}

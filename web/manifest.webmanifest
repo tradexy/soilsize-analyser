@@ -1,0 +1,17 @@
+{
+  "name": "SoilSize — Soil Grain-Size Analyser",
+  "short_name": "SoilSize",
+  "description": "Private on-device soil grain-size distribution estimator (PSD + USCS)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e141b",
+  "theme_color": "#1b5e54",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
