@@ -1,24 +1,24 @@
 :root {
   --bg-light: #f4f6f5;
-  --bg-dark: #0e141b;
+  --bg-dark: #09090b;
   --surface-light: #ffffff;
-  --surface-dark: #161f29;
+  --surface-dark: #111114;
   --surface-alt-light: #ebf0ee;
-  --surface-alt-dark: #1e2a36;
+  --surface-alt-dark: #17171a;
   --text-light: #152026;
-  --text-dark: #eaf1f4;
+  --text-dark: #f4f4f5;
   --muted-light: #51616b;
-  --muted-dark: #9cb0bc;
+  --muted-dark: #a1a1aa;
   --border-light: #cfd9d6;
-  --border-dark: #2c3b4a;
+  --border-dark: rgba(255, 255, 255, 0.1);
   --brand-light: #1b5e54;
-  --brand-dark: #5ad2ba;
+  --brand-dark: #34d399;
   --brand-text-light: #ffffff;
-  --brand-text-dark: #07221d;
+  --brand-text-dark: #04231a;
   --track-light: #dde6e3;
-  --track-dark: #253341;
+  --track-dark: #1c1f22;
   --thumb-light: #6a7d78;
-  --thumb-dark: #88a0ae;
+  --thumb-dark: #8a9aa0;
 
   --bg: var(--bg-light);
   --surface: var(--surface-light);
@@ -204,9 +204,10 @@ img, svg, canvas {
 
 .topbar-actions {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.6rem;
   flex: none;
   align-items: center;
+  margin-inline-end: 1.25rem;
 }
 
 .btn-howto {
@@ -228,6 +229,7 @@ img, svg, canvas {
 .model-bar {
   flex: 0 1 auto;
   flex-wrap: nowrap;
+  gap: 0.65rem;
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -239,7 +241,7 @@ img, svg, canvas {
 
 .model-bar select {
   flex: 1 1 auto;
-  min-inline-size: 0;
+  min-inline-size: 14rem;
   max-inline-size: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -257,6 +259,7 @@ img, svg, canvas {
   .model-bar select {
     flex: 1 1 0%;
     inline-size: 0;
+    min-inline-size: 0;
   }
 }
 
@@ -624,9 +627,9 @@ dialog.guide-dialog::backdrop {
 }
 
 .btn-primary-soft {
-  background: color-mix(in srgb, var(--brand) 14%, var(--surface-alt));
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--brand) 55%, var(--border));
+  background: color-mix(in srgb, var(--brand) 16%, var(--surface-alt));
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
   padding: 0.5rem 0.9rem;
 }
 
