@@ -3,7 +3,7 @@
   "models": [
     {
       "id": "compact_femto",
-      "name": "Fast Mobile & Web — ConvNeXt-Femto 4-View",
+      "name": "Fast Mobile & Web ConvNeXt-Femto 4-View",
       "short_name": "Fast Mobile & Web (19 MB)",
       "badge": "Recommended · Fast",
       "description": "Same 4-view CutMix architecture trained on Montréal CC BY 4.0 (~19 MB, fast on phones & PCs).",
