@@ -1,8 +1,8 @@
-const CACHE_NAME = 'soilsize-shell-v12';
+const CACHE_NAME = 'soilsize-shell-v13';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/style.css?v=10',
+  '/style.css?v=11',
   '/app.js?v=7',
   '/catalog.js',
   '/onnx_inference.js',
