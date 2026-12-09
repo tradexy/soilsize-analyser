@@ -8,7 +8,7 @@
   <title>SoilSize — Soil Grain-Size Analyser</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css?v=9">
+  <link rel="stylesheet" href="/style.css?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -163,6 +163,17 @@
 
         <p id="status-msg" class="status-text" role="status" aria-live="polite">Ready. Choose a photo or pick a sample soil above.</p>
       </form>
+
+      <!-- Orientation panel: visible only before results exist, and only on wide screens -->
+      <aside class="card start-panel" aria-labelledby="start-heading">
+        <h2 id="start-heading">Before you start</h2>
+        <ol>
+          <li><strong>Use a scale reference.</strong> A ruler on the soil, or a coin, gives the calibration in pixels per millimetre.</li>
+          <li><strong>Shoot flat and evenly lit.</strong> Top-down, whole sample in frame, no harsh shadow across the grains.</li>
+          <li><strong>Try a sample first.</strong> The built-in soils are pre-calibrated, so you can see the full output in one click.</li>
+        </ol>
+        <p class="start-note">Everything runs on this device. Photos are never uploaded.</p>
+      </aside>
 
       <!-- Card 2: Grain-Size Curve, Practical Insights & Classification -->
       <section id="results-card" class="card results-card" aria-labelledby="results-heading" hidden>
